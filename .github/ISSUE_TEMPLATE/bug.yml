@@ -1,0 +1,41 @@
+name: Bug report
+description: Report a reproducible collector, viewer, or CLI problem.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping improve agent-trace-viz. Remove prompts, credentials, and private endpoints before attaching traces.
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Include what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Provide the smallest code sample or a sanitized trace.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: Output of `agent-trace-viz doctor`
+    validations:
+      required: true
+  - type: dropdown
+    id: adapter
+    attributes:
+      label: Adapter
+      options: [LangChain, LangGraph, Manual collector, Viewer or API, CLI, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Python, operating system, and relevant package versions. Do not include secrets.

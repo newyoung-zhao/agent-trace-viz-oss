@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality and package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev,langchain,langgraph]"
+      - name: Lint and typecheck
+        run: |
+          ruff check .
+          mypy agent_trace_viz hatch_build.py
+      - name: Test
+        run: pytest -q
+      - name: Build distributions
+        run: |
+          python -m build
+          python -m twine check dist/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-distributions
+          path: dist/*
+
+  # Guards the packaging contract that once broke every build: the viewer
+  # assets are generated and gitignored, so installing from a pristine
+  # checkout must still produce a working CLI and viewer.
+  fresh-install:
+    name: Fresh checkout install
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install from source without pre-building assets
+        run: pip install .
+      - name: Verify assets and CLI
+        run: |
+          agent-trace-viz --help
+          python scripts/check_install.py
+      - name: Build wheel from the sdist
+        run: |
+          pip install build
+          python -m build --sdist --outdir dist-sdist
+          pip install --force-reinstall --no-deps dist-sdist/*.tar.gz
+          python scripts/check_install.py
+
+  compatibility:
+    name: ${{ matrix.label }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: LangChain 0.3 floor
+            os: ubuntu-latest
+            python: "3.10"
+            dependencies: >-
+              langchain-core==0.3.74 langchain-openai==0.3.30 langgraph==0.6.0
+          - label: Python 3.11
+            os: ubuntu-latest
+            python: "3.11"
+            dependencies: ".[langchain,langgraph]"
+          - label: Current adapters
+            os: ubuntu-latest
+            python: "3.13"
+            dependencies: ".[langchain,langgraph]"
+          - label: macOS
+            os: macos-latest
+            python: "3.12"
+            dependencies: ".[langchain,langgraph]"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install test tools and adapter set
+        run: |
+          pip install -e ".[dev]"
+          pip install ${{ matrix.dependencies }}
+      - name: Run tests
+        run: pytest -q
+      - name: CLI smoke test
+        run: |
+          python examples/03_travel_planner.py
+          agent-trace-viz validate examples/traces/travel_planner.jsonl
+          agent-trace-viz doctor

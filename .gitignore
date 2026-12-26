@@ -1,0 +1,48 @@
+# ---- credentials / secrets ----
+.env
+.env.*
+*.ndjson
+PROGRESS.md
+
+# ---- python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+dist-*/
+build/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# ---- frontend build artifacts (generated, not committed) ----
+frontend/node_modules/
+agent_trace_viz/server/static/
+
+# ---- field spike outputs ----
+dump_*.json
+.artifacts/
+
+# ---- local working notes ----
+AGENT_BRIEF.md
+long_text_*.txt
+scaffold/
+AGENTS.md
+
+# ---- local agent workspace ----
+.workbuddy/
+
+# ---- generated reports (written next to the traces) ----
+exports/
+
+# Raw traces, local notes and CLI reports may contain application data.
+*.jsonl
+!tests/fixtures/traces/agent_with_tools.jsonl
+!tests/fixtures/traces/simple_chat.jsonl
+!tests/fixtures/traces/with_error.jsonl
+/report.html
+/report.json
+/report.md
+/report.csv

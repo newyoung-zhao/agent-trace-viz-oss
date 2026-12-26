@@ -1,0 +1,60 @@
+# agent-trace-viz bundled reference estimates. Provider prices can change.
+# Use ATV_PRICING_FILE for local/custom model prices without editing the package.
+# Each key is the model name after normalize_model() (dated suffixes stripped).
+# Units: USD per 1k tokens.
+openai:
+  gpt-4o:
+    input_per_1k: 0.0025
+    output_per_1k: 0.01
+  gpt-4o-mini:
+    input_per_1k: 0.00015
+    output_per_1k: 0.0006
+  gpt-4.1:
+    input_per_1k: 0.002
+    output_per_1k: 0.008
+  gpt-4.1-mini:
+    input_per_1k: 0.0004
+    output_per_1k: 0.0016
+  o3:
+    input_per_1k: 0.002
+    output_per_1k: 0.008
+anthropic:
+  claude-opus-4:
+    input_per_1k: 0.015
+    output_per_1k: 0.075
+  claude-sonnet-4:
+    input_per_1k: 0.003
+    output_per_1k: 0.015
+  claude-haiku-3.5:
+    input_per_1k: 0.0008
+    output_per_1k: 0.004
+google:
+  gemini-2.0-flash:
+    input_per_1k: 0.0001
+    output_per_1k: 0.0004
+  gemini-1.5-pro:
+    input_per_1k: 0.00125
+    output_per_1k: 0.005
+deepseek:
+  # https://api-docs.deepseek.com/quick_start/pricing/
+  # Weekdays 01:00–04:00 and 06:00–10:00 UTC. Estimates do not exclude
+  # Chinese public holidays. The local override replaces the entire rate row.
+  deepseek-flash:
+    input_per_1k: 0.00015
+    cached_input_per_1k: 0.000003
+    output_per_1k: 0.0006
+    weekday_peak_multiplier: 2
+  deepseek-chat:
+    input_per_1k: 0.00027
+    output_per_1k: 0.0011
+  deepseek-reasoner:
+    input_per_1k: 0.00055
+    output_per_1k: 0.0022
+qwen:
+  qwen-max:
+    input_per_1k: 0.0016
+    output_per_1k: 0.006
+  qwen-plus:
+    input_per_1k: 0.0004
+    output_per_1k: 0.0012
+# Models without an entry get cost=0 with cost_source=unavailable (see parser/cost.py).

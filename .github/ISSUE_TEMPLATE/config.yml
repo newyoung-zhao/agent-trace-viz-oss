@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/newyoung-zhao/agent-trace-viz-oss/blob/main/SECURITY.md#reporting-a-problem
+    about: Report vulnerabilities privately. Never post credentials or private traces.
